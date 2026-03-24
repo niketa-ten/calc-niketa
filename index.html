@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GP Calculator</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', Arial;
+  background: linear-gradient(135deg, #e3f2fd, #f3f3f3);
+  padding: 15px;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border-bottom: 1px solid #eee;
+  transition: 0.2s;
+}
+
+.row:hover {
+  background: #f9fbff;
+}
+
+.left {
+  flex: 1;
+}
+
+.right {
+  flex: 1;
+  text-align: right;
+}
+
+.label {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.sub {
+  font-size: 12px;
+  color: #777;
+}
+
+input {
+  width: 100%;
+  max-width: 180px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  transition: 0.2s;
+  font-size: 14px;
+}
+
+/* 🔥 Input focus effect */
+input:focus {
+  border-color: #868686;
+  outline: none;
+  box-shadow: 0 0 6px rgba(33,150,243,0.4);
+}
+
+/* 🔥 Yellow result boxes upgraded */
+.highlight {
+  background: linear-gradient(135deg, #fff3cd, #ffe69c);
+  padding: 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+}
+
+/* 🔥 Button upgrade */
+.btn {
+  margin: 15px;
+  padding: 14px;
+  background: linear-gradient(135deg, #28a745, #218838);
+  color: white;
+  border: none;
+  width: calc(100% - 30px);
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* 🔥 Results section */
+#results {
+  display: none;
+  padding: 15px;
+  background: #f8fbff;
+  border-top: 2px solid #2196f3;
+}
+
+.result-row {
+  padding: 8px 0;
+  font-size: 17px;
+  border-bottom: 1px dashed #ddd;
+}
+
+/* 📱 Mobile */
+@media (max-width: 600px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .right {
+    width: 100%;
+    text-align: left;
+    margin-top: 5px;
+  }
+
+  input {
+    max-width: 92%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<button class="btn">Calculator</button>
+  <div class="row">
+    <div class="left"><div class="label">Distance (km)</div></div>
+    <div class="right"><input id="distance" placeholder="km"></div>
+  </div>
+
+  <div class="row">
+    <div class="left">
+      <div class="label">Gun GP Speed</div>
+      <div class="sub">(Usual = 30km/hr)</div>
+      <div class="highlight" id="gunResult">Then, Time: --</div>
+    </div>
+    <div class="right">
+      <input id="gunSpeed" placeholder="km/h">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="left">
+      <div class="label">Recce GP Speed</div>
+      <div class="sub">(Usual = 45km/hr)</div>
+      <div class="highlight" id="recceResult">Then, Time: --</div>
+    </div>
+    <div class="right">
+      <input id="recceSpeed" placeholder="km/h">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="left">
+      <div class="label">Time for TP cdr Breifing & Recce</div>
+      <div class="sub">(Usual: Breifing = 30min, Recce = 90min, Total = 120min)</div>
+    </div>
+    <div class="right">
+      <input id="briefTime" placeholder="min">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="left"><div class="label">NMB for Recce Party</div></div>
+    <div class="right">
+      <input id="mmbRecce" placeholder="HHMM (e.g. 1020)">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="left"><div class="label">NMB for Gun GP</div></div>
+    <div class="right">
+      <input id="mmbGun" placeholder="HHMM (e.g. 1530)">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="left">
+      <div class="label">Caution Time</div>
+      <div class="sub">(Usual = 15min)</div>
+    </div>
+    <div class="right">
+      <input id="caution" placeholder="min">
+    </div>
+  </div>
+
+  <button class="btn" onclick="calculate()">View All Results</button>
+
+  <div id="results">
+    <div class="result-row">Recce Party Time Past SP: <span id="dOut"></span></div>
+    <div class="result-row">Gun GP Time Past SP: <span id="eOut"></span></div>
+    <div class="result-row">Recce Party at RV (for RV Establish): <span id="g"></span></div>
+    <div class="result-row">Recce Party at RV (for Coordination Conf): <span id="h"></span></div>
+    <div class="result-row">Gun GP at RV: <span id="i"></span></div>
+    <div class="result-row">Sec At Hand: <span id="j"></span></div>
+    <div class="result-row">Sec At LPC: <span id="k"></span></div>
+    <div class="result-row">Sec At RPC: <span id="l"></span></div>
+    <div class="result-row">Time to be Effective: <span id="eff"></span></div>
+  </div>
+
+</div>
+
+<script>
+
+function parseTime(val) {
+  if (!val) return NaN;
+
+  val = val.toString().padStart(4, '0');
+
+  let h = parseInt(val.slice(0,2));
+  let m = parseInt(val.slice(2));
+
+  if (h > 23 || m > 59) return NaN;
+
+  return h * 60 + m;
+}
+
+function formatTime(mins) {
+  let h = Math.floor(mins / 60);
+  let m = Math.floor(mins % 60);
+
+  return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
+}
+function calculate() {
+
+  if (
+    !distance.value ||
+    !recceSpeed.value ||
+    !gunSpeed.value ||
+    !briefTime.value ||
+    !caution.value ||
+    !mmbRecce.value ||
+    !mmbGun.value
+  ) {
+    alert("Fill all fields properly");
+    return;
+  }
+
+  let D = parseFloat(distance.value);
+  let x = parseFloat(recceSpeed.value);
+  let y = parseFloat(gunSpeed.value);
+  let c = parseFloat(briefTime.value);
+  let f = parseFloat(caution.value);
+
+  let d = parseTime(mmbRecce.value);
+  let e = parseTime(mmbGun.value);
+
+let a = (D / x) * 60;
+let b = (D / y) * 60;
+
+  gunResult.innerText = `Then, Time: ${a.toFixed(2)} min`;
+  recceResult.innerText = `Then, Time: ${b.toFixed(2)} min`;
+
+  let dSP = d + 5;
+  let eSP = e + 5;
+
+  let gTime = dSP + a;
+  let hTime = gTime + c;
+  let iTime = hTime + 10;
+  let jTime = iTime + 30;
+  let kTime = jTime + 30;
+  let lTime = kTime + 70;
+  let effTime = lTime + f;
+
+  results.style.display = 'block';
+
+dOut.innerHTML = `<strong>${formatTime(dSP)}</strong> Hr`;
+eOut.innerHTML = `<strong>${formatTime(eSP)}</strong> Hr`;
+g.innerHTML = `<strong>${formatTime(gTime)}</strong> Hr`;
+h.innerHTML = `<strong>${formatTime(hTime)}</strong> Hr`;
+i.innerHTML = `<strong>${formatTime(iTime)}</strong> Hr`;
+j.innerHTML = `<strong>${formatTime(jTime)}</strong> Hr`;
+k.innerHTML = `<strong>${formatTime(kTime)}</strong> Hr`;
+l.innerHTML = `<strong>${formatTime(lTime)}</strong> Hr`;
+eff.innerHTML = `<strong>${formatTime(effTime)}</strong> Hr`;
+}
+
+</script>
+
+</body>
+</html>
